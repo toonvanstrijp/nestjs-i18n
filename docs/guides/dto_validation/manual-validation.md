@@ -27,16 +27,16 @@ export class AppController {
 
 ### I18nService
 ```typescript title="src/code.ts"
-import { I18n, I18nService } from 'nestjs-i18n';
+import { I18nService } from 'nestjs-i18n';
 
 @Controller()
 export class Service {
-  constructor(i18nService: I18nService) {}
+  constructor(private i18n: I18nService) {}
 
   async validateUser(): bool {
     let user = new CreateUserDto();
     let newUserCreateDto = new CreateUserDto();
-    let errors = await i18n.validate(newUserCreateDto);
+    let errors = await this.i18n.validate(newUserCreateDto);
     if (errors > 0) {
       return false;
     }

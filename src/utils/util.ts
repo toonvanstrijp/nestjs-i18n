@@ -87,12 +87,12 @@ export function i18nValidationMessage<K = Record<string, unknown>>(
   args?: any,
 ) {
   return (a: ValidationArguments) => {
-    const { constraints } = a;
-    let { value } = a;
-    if (typeof value === 'string') {
-      value = value.replace(/\|/g, '');
-    }
-    return `${key}|${JSON.stringify({ value, constraints, ...args })}`;
+    const { value, constraints } = a;
+    // JSON.stringify throws on a BigInt
+    const payload = JSON.stringify({ value, constraints, ...args }, (_, v) =>
+      typeof v === 'bigint' ? v.toString() : v,
+    );
+    return `${key}|${payload}`;
   };
 }
 

@@ -825,7 +825,7 @@ describe('i18n module with fallbacks', () => {
     expect(i18nService.translate('test.dot.test')).toBe('test');
   });
 
-  it('should santize values from pipe caharacters', () => {
+  it('should keep pipe characters in the validated value', () => {
     expect(
       i18nValidationMessage<I18nTranslations>('test.HELLO')({
         value: 'example|||',
@@ -834,7 +834,19 @@ describe('i18n module with fallbacks', () => {
         property: 'string',
         object: {},
       }),
-    ).toBe('test.HELLO|{"value":"example","constraints":[]}');
+    ).toBe('test.HELLO|{"value":"example|||","constraints":[]}');
+  });
+
+  it('should not throw on a BigInt value or constraint', () => {
+    expect(
+      i18nValidationMessage<I18nTranslations>('test.HELLO')({
+        value: 5n,
+        constraints: [10n],
+        targetName: 'string',
+        property: 'string',
+        object: {},
+      }),
+    ).toBe('test.HELLO|{"value":"5","constraints":["10"]}');
   });
 
   it('i18n service should return correct plural form', async () => {

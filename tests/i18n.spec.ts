@@ -923,6 +923,30 @@ describe('i18n module with fallbacks', () => {
     ).toBe('1.5 дня');
   });
 
+  it('i18n service should return correct plural form for a language with an underscore', async () => {
+    const module = await Test.createTestingModule({
+      imports: [
+        I18nModule.forRoot({
+          fallbackLanguage: 'en',
+          loaderOptions: {
+            path: path.join(__dirname, '/i18n/'),
+          },
+        }),
+      ],
+    }).compile();
+
+    const service = module.get<I18nService>(I18nService);
+    await service.refresh(
+      { pt_BR: { test: { days: { one: '{count} dia', other: '{count} dias' } } } },
+      ['en', 'pt_BR'],
+    );
+
+    // 0 is singular in Portuguese but plural in English
+    expect(service.translate('test.days', { lang: 'pt_BR', args: { count: 0 } })).toBe('0 dia');
+    expect(service.translate('test.days', { lang: 'pt_BR', args: { count: 1 } })).toBe('1 dia');
+    expect(service.translate('test.days', { lang: 'pt_BR', args: { count: 3 } })).toBe('3 dias');
+  });
+
   it('i18n service should fall back to the "other" plural form when the selected category is missing', async () => {
     const module = await Test.createTestingModule({
       imports: [

@@ -248,7 +248,8 @@ export class I18nService<K = Record<string, unknown>>
 
         let pluralRules = this.pluralRules.get(lang);
         if (!pluralRules) {
-          pluralRules = new Intl.PluralRules(lang);
+          // Intl only accepts BCP 47 tags (`pt-BR`, not `pt_BR`)
+          pluralRules = new Intl.PluralRules(lang.replace(/_/g, '-'));
           this.pluralRules.set(lang, pluralRules);
         }
         const pluralCategory = pluralRules.select(count);

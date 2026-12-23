@@ -100,14 +100,20 @@ export class I18nService<K = Record<string, unknown>>
       ...options,
     };
 
+    return this.translateWithFallbacks<P, R>(key, options);
+  }
+
+  private translateWithFallbacks<P extends Path<K>, R>(
+    key: P,
+    options: TranslateOptions,
+    triedLanguages: string[] = [],
+  ): IfAnyOrNever<R, string, R> {
     const { defaultValue } = options;
     let { lang } = options;
 
     if (lang === 'debug') {
       return key as unknown as IfAnyOrNever<R, string, R>;
     }
-
-    const previousFallbackLang = lang;
 
     lang = lang ?? this.i18nOptions.fallbackLanguage;
 
@@ -135,13 +141,18 @@ export class I18nService<K = Record<string, unknown>>
           throw new I18nError(translationKeyMissing);
         }
 
-        const nextFallbackLanguage = this.getFallbackLanguage(lang);
+        const tried = [...triedLanguages, lang];
+        const nextFallbackLanguage = [
+          this.getFallbackLanguage(lang),
+          this.i18nOptions.fallbackLanguage,
+        ].find((language) => !tried.includes(this.resolveLanguage(language)));
 
-        if (previousFallbackLang !== nextFallbackLanguage) {
-          return this.translate(key, {
-            ...options,
-            lang: nextFallbackLanguage,
-          });
+        if (nextFallbackLanguage !== undefined) {
+          return this.translateWithFallbacks<P, R>(
+            key,
+            { ...options, lang: nextFallbackLanguage },
+            tried,
+          );
         }
       }
     }

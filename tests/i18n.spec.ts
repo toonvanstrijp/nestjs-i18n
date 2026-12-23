@@ -821,6 +821,41 @@ describe('i18n module with fallbacks', () => {
     expect(i18nService.translate('test.HELLO', { lang: 'pt-BR' })).toBe('Olá');
   });
 
+  it.each(['pt', 'pt-BR', 'pt-PT'])(
+    'i18n service should use fallbackLanguage when the key is missing in the mapped fallback (%s)',
+    (lang) => {
+      expect(i18nService.translate('test.ONLY_EN_KEY', { lang })).toBe(
+        'this key only exists in en lang',
+      );
+    },
+  );
+
+  it.each([
+    ['a sub region', 'en', { zh: 'zh-Hans-CN' }, 'zh', 'Only en'],
+    ['a cycle', 'en', { pt: 'es-MX', es: 'pt-BR' }, 'pt', 'Only en'],
+    ['a cycle with fallbackLanguage', 'pt', { pt: 'es-MX', es: 'es-ES' }, 'fr', 'test.ONLY_EN'],
+  ])(
+    'i18n service should not recurse forever when fallbacks contain %s',
+    async (_, fallbackLanguage, fallbacks, lang, expected) => {
+      const module = await Test.createTestingModule({
+        imports: [
+          I18nModule.forRoot({
+            fallbackLanguage,
+            fallbacks,
+            loaderOptions: {
+              path: path.join(__dirname, '/i18n/'),
+            },
+          }),
+        ],
+      }).compile();
+
+      const service = module.get<I18nService>(I18nService);
+      await service.refresh({ en: { test: { ONLY_EN: 'Only en' } } }, ['en']);
+
+      expect(service.translate('test.ONLY_EN', { lang })).toBe(expected);
+    },
+  );
+
   it('i18n service should return translation with . in key', () => {
     expect(i18nService.translate('test.dot.test')).toBe('test');
   });

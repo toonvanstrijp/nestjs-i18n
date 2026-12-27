@@ -27,8 +27,8 @@ export class I18nContext<K = Record<string, unknown>> implements I18nTranslator<
     options?: TranslateOptions,
   ): IfAnyOrNever<R, string, R> {
     const translatedOptions = {
-      lang: this.lang,
       ...options,
+      lang: options?.lang ?? this.lang,
     };
 
     const useICU = translatedOptions.useICU ?? this.messageFormat.enabled;
@@ -62,8 +62,8 @@ export class I18nContext<K = Record<string, unknown>> implements I18nTranslator<
 
   public validate(value: any, options?: TranslateOptions): Promise<I18nValidationError[]> {
     options = {
-      lang: this.lang,
       ...options,
+      lang: options?.lang ?? this.lang,
     };
     return this.service.validate(value, options);
   }

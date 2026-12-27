@@ -118,6 +118,6 @@ export class MailService {
 
 ## Notes
 
-- `i18nLang` is required in mail template context when using `i18n.hbsHelper`.
-- If `i18nLang` is omitted, translation falls back to your configured fallback language.
+- Pass `i18nLang` in the mail template context when sending mail outside a request, for example from a queue processor or a cron job.
+- If `i18nLang` is omitted, `i18n.hbsHelper` uses the language of the current `I18nContext`. Without a context it uses your configured fallback language.
 - This helper wiring is for Handlebars (`HandlebarsAdapter`).

@@ -3,6 +3,7 @@ import path from 'path';
 
 import { Test, TestingModule } from '@nestjs/testing';
 import { plainToInstance } from 'class-transformer';
+import Handlebars from 'handlebars';
 
 import { I18nContext, I18nModule, I18nService, I18nLoader, i18nValidationMessage } from '../src';
 import { I18nError } from '../src/i18n.error';
@@ -438,6 +439,45 @@ describe('i18n module', () => {
       );
 
       warnSpy.mockRestore();
+    });
+  });
+
+  describe('when the lang option is undefined', () => {
+    const lang: string | undefined = undefined;
+    let context: I18nContext;
+
+    beforeAll(() => {
+      context = new I18nContext(
+        'nl',
+        i18nService as unknown as I18nService,
+        moduleRef.get(I18nMessageFormat),
+      );
+    });
+
+    it('i18n service should use the language of the current context', async () => {
+      await I18nContext.createAsync(context, async () => {
+        expect(i18nService.translate('test.HELLO', { lang })).toBe('Hallo');
+      });
+    });
+
+    it('i18n service should use the fallback language without a context', () => {
+      expect(i18nService.translate('test.HELLO', { lang })).toBe('Hello');
+    });
+
+    it('i18n context should use its own language', () => {
+      expect(context.translate<any>('test.HELLO', { lang })).toBe('Hallo');
+    });
+
+    it('handlebars helper should use the language of the current context', async () => {
+      const hbs = Handlebars.create();
+      hbs.registerHelper('t', i18nService.hbsHelper);
+      const template = hbs.compile("{{t 'test.HELLO'}}");
+
+      await I18nContext.createAsync(context, async () => {
+        expect(template({})).toBe('Hallo');
+        expect(template({ i18nLang: 'en' })).toBe('Hello');
+      });
+      expect(template({})).toBe('Hello');
     });
   });
 

@@ -96,8 +96,10 @@ export class I18nService<K = Record<string, unknown>>
     options?: TranslateOptions,
   ): IfAnyOrNever<R, string, R> {
     options = {
-      lang: I18nContext.current()?.lang || this.i18nOptions.fallbackLanguage,
       ...options,
+      lang:
+        options?.lang ??
+        (I18nContext.current()?.lang || this.i18nOptions.fallbackLanguage),
     };
 
     const { defaultValue } = options;
